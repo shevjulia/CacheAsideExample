@@ -1,0 +1,28 @@
+version: "3"
+
+tasks:
+  up:
+    desc: Start all services from docker-compose
+    cmds:
+      - docker compose up -d
+      
+  migration:add:
+    desc: Add a new EF Core migration (name is required)
+    requires:
+      vars:
+        - name
+    cmds:
+      - dotnet ef migrations add {{.name}} --project Infrastructure/Infrastructure.csproj --startup-project Web/Web.csproj --context AppDbContext --output-dir Data/Migrations
+
+  migration:apply:
+    desc: Apply EF Core migrations to the database
+    cmds:
+      - dotnet ef database update --project Infrastructure/Infrastructure.csproj --startup-project Web/Web.csproj --context AppDbContext
+
+  migration:rollback:
+    desc: Roll back migrations to a specific target (target is required)
+    requires:
+      vars:
+        - target
+    cmds:
+      - dotnet ef database update {{.target}} --project Infrastructure/Infrastructure.csproj --startup-project Web/Web.csproj --context AppDbContext
